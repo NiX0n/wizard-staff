@@ -1,4 +1,4 @@
-#include <Wire.h>
+//#include <Wire.h>
 #include <Adafruit_NeoPixel.h>
 
 enum class ColorMode : uint8_t;
@@ -41,6 +41,24 @@ enum class EffectMode : uint8_t
 // ============================================================================
 // Hardware Configuration
 // ============================================================================
+// ============================================================================
+// Keypad Configuration (Tinkercad Simulation)
+// ============================================================================
+
+// Matrix keypad connections
+constexpr uint8_t KEYPAD_ROW_1_PIN = 2;
+constexpr uint8_t KEYPAD_ROW_2_PIN = 3;
+constexpr uint8_t KEYPAD_COL_1_PIN = 4;
+constexpr uint8_t KEYPAD_COL_2_PIN = 5;
+
+// Key assignments (top-left 2x2 matrix)
+//
+// Key 1 = Up
+// Key 2 = Right
+// Key 4 = Left
+// Key 5 = Down
+//
+// Remaining keys are unused.
 
 //
 // Inputs
@@ -133,25 +151,44 @@ void printCurrentSelection()
 // D-Pad Access
 // ============================================================================
 
-/*uint8_t readDPadState()
+uint8_t readDPadState()
 {
-    Wire.beginTransmission(DPAD_I2C_ADDRESS);
-    Wire.write(DPAD_BUTTON_REGISTER);
+    uint8_t buttonState = BUTTON_STATE_NONE;
 
-    if (Wire.endTransmission(false) != 0)
+    // Scan row 1
+    digitalWrite(KEYPAD_ROW_1_PIN, LOW);
+    digitalWrite(KEYPAD_ROW_2_PIN, HIGH);
+
+    if (digitalRead(KEYPAD_COL_1_PIN) == LOW)
     {
-        return BUTTON_STATE_NONE;
+        buttonState &= ~BUTTON_UP_MASK;
     }
 
-    Wire.requestFrom(DPAD_I2C_ADDRESS, static_cast<uint8_t>(1));
-
-    if (!Wire.available())
+    if (digitalRead(KEYPAD_COL_2_PIN) == LOW)
     {
-        return BUTTON_STATE_NONE;
+        buttonState &= ~BUTTON_RIGHT_MASK;
     }
 
-    return Wire.read();
-}*/
+    // Scan row 2
+    digitalWrite(KEYPAD_ROW_1_PIN, HIGH);
+    digitalWrite(KEYPAD_ROW_2_PIN, LOW);
+
+    if (digitalRead(KEYPAD_COL_1_PIN) == LOW)
+    {
+        buttonState &= ~BUTTON_LEFT_MASK;
+    }
+
+    if (digitalRead(KEYPAD_COL_2_PIN) == LOW)
+    {
+        buttonState &= ~BUTTON_DOWN_MASK;
+    }
+
+    // Return both rows to their inactive state
+    digitalWrite(KEYPAD_ROW_1_PIN, HIGH);
+    digitalWrite(KEYPAD_ROW_2_PIN, HIGH);
+
+    return buttonState;
+}
 
 // ============================================================================
 // Event Handling
@@ -220,7 +257,7 @@ void onCenterPressed()
 // Input Processing
 // ============================================================================
 
-/*void processInput()
+void processInput()
 {
     static uint8_t previousState = 0;
 
@@ -255,7 +292,7 @@ void onCenterPressed()
     {
         onCenterPressed();
     }
-}*/
+}
 
 // ============================================================================
 // Effect Engine Stub
@@ -287,25 +324,28 @@ void setup()
         delay(10);
     }
 
-    //Wire.begin();
+    // Initialize keypad rows as outputs
+    pinMode(KEYPAD_ROW_1_PIN, OUTPUT);
+    pinMode(KEYPAD_ROW_2_PIN, OUTPUT);
+
+    // Rows inactive by default
+    digitalWrite(KEYPAD_ROW_1_PIN, HIGH);
+    digitalWrite(KEYPAD_ROW_2_PIN, HIGH);
+
+    // Initialize columns with internal pull-ups
+    pinMode(KEYPAD_COL_1_PIN, INPUT_PULLUP);
+    pinMode(KEYPAD_COL_2_PIN, INPUT_PULLUP);
 
     Serial.println();
-    Serial.println("Wizard Staff");
-    Serial.println("-----------------");
+    Serial.println("Wizard Staff - TinkerCAD Demo");
+    Serial.println("-----------------------------");
 
     printCurrentSelection();
 
-    // initialize strip
     strip.begin();
-    //strip.show(); // Initialize all pixels to 'off'
-    //strip.setBrightness(255);
-    
-    strip.rainbow();
-    //strip.setPixelColor(0, 255, 0, 0);
-    //strip.setPixelColor(1, 0, 0, 255);
-    //strip.clear();
-
+    strip.clear();
     strip.show();
+
     Serial.println("LEDs Engaged!");
 }
 
