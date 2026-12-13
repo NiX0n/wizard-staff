@@ -300,10 +300,10 @@ void setup()
     //strip.show(); // Initialize all pixels to 'off'
     //strip.setBrightness(255);
     
-    //strip.rainbow();
+    strip.rainbow();
     //strip.setPixelColor(0, 255, 0, 0);
     //strip.setPixelColor(1, 0, 0, 255);
-    strip.clear();
+    //strip.clear();
 
     strip.show();
     Serial.println("LEDs Engaged!");
