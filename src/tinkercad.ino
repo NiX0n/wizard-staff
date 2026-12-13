@@ -351,6 +351,6 @@ void setup()
 
 void loop()
 {
-    //processInput();
+    processInput();
     updateEffects();
 }
