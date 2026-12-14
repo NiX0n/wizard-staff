@@ -4,7 +4,7 @@
 enum class ColorMode : uint8_t;
 enum class EffectMode : uint8_t;
 
-uint8_t colorToRGB(ColorMode color);
+uint32_t colorToRGB(ColorMode color);
 const char* colorToString(ColorMode color);
 const char* effectToString(EffectMode effect);
 
@@ -112,7 +112,7 @@ boolean g_stateChanged = false;
 // Helper Functions
 // ============================================================================
 
-uint8_t colorToRGB(ColorMode color)
+uint32_t colorToRGB(ColorMode color)
 {
     switch (color)
     {
