@@ -4,6 +4,7 @@
 enum class ColorMode : uint8_t;
 enum class EffectMode : uint8_t;
 
+uint32_t colorToRGB(ColorMode color);
 const char* colorToString(ColorMode color);
 const char* effectToString(EffectMode effect);
 
@@ -111,7 +112,7 @@ boolean g_stateChanged = true;
 // Helper Functions
 // ============================================================================
 
-/*uint32_t colorToRGB(ColorMode color)
+uint32_t colorToRGB(ColorMode color)
 {
     switch (color)
     {
@@ -128,7 +129,7 @@ boolean g_stateChanged = true;
         case ColorMode::Violet:  return strip.Color(0x8F, 0, 0xFF);
         default:                 return strip.Color(0, 0, 0);
     }
-}*/
+}
 
 const char* colorToString(ColorMode color)
 {
@@ -227,7 +228,6 @@ void onLeftPressed()
         --value;
         g_staffState.color = static_cast<ColorMode>(value);
         g_stateChanged = true;
-        printCurrentSelection();
     }
 }
 
@@ -243,7 +243,6 @@ void onRightPressed()
         ++value;
         g_staffState.color = static_cast<ColorMode>(value);
         g_stateChanged = true;
-        printCurrentSelection();
     }
 }
 
@@ -256,7 +255,6 @@ void onDownPressed()
         --value;
         g_staffState.effect = static_cast<EffectMode>(value);
         g_stateChanged = true;
-        printCurrentSelection();
     }
 }
 
@@ -377,7 +375,7 @@ void updateEffectSolid()
     }
     else
     {
-        //strip.fill(colorToRGB(g_staffState.color));
+        strip.fill(colorToRGB(g_staffState.color));
     }
     strip.show();
 }
