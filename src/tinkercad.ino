@@ -106,7 +106,7 @@ struct StaffState
 };
 
 StaffState g_staffState;
-boolean g_stateChanged = true;
+boolean g_stateChanged = false;
 
 // ============================================================================
 // Helper Functions
