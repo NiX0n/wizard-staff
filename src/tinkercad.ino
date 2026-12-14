@@ -1,10 +1,17 @@
-//#include <Wire.h>
 #include <Adafruit_NeoPixel.h>
 
 enum class ColorMode : uint8_t;
 enum class EffectMode : uint8_t;
 
-uint32_t colorToRGB(ColorMode color);
+struct RGB
+{
+    uint8_t red;
+    uint8_t green;
+    uint8_t blue;
+};
+
+RGB colorToRGB(ColorMode color);
+uint32_t colorToInt32(ColorMode color);
 const char* colorToString(ColorMode color);
 const char* effectToString(EffectMode effect);
 
@@ -112,23 +119,29 @@ boolean g_stateChanged = false;
 // Helper Functions
 // ============================================================================
 
-uint32_t colorToRGB(ColorMode color)
+RGB colorToRGB(ColorMode color)
 {
     switch (color)
     {
-        case ColorMode::Off:     return strip.Color(0, 0, 0);
-        case ColorMode::White:   return strip.Color(0xFF, 0xFF, 0xFF);
-        // Rainbow is handled separately by the effects engine.
-        case ColorMode::Rainbow: return strip.Color(0, 0, 0);
-        case ColorMode::Red:     return strip.Color(0xFF, 0, 0);
-        case ColorMode::Orange:  return strip.Color(0xFF, 0x7F, 0);
-        case ColorMode::Yellow:  return strip.Color(0xFF, 0xFF, 0);
-        case ColorMode::Green:   return strip.Color(0, 0xFF, 0);
-        case ColorMode::Blue:    return strip.Color(0, 0, 0xFF);
-        case ColorMode::Indigo:  return strip.Color(0x4B, 0, 0x82);
-        case ColorMode::Violet:  return strip.Color(0x8F, 0, 0xFF);
-        default:                 return strip.Color(0, 0, 0);
+        case ColorMode::Off:     return {0, 0, 0};
+        case ColorMode::White:   return {0xFF, 0xFF, 0xFF};
+        case ColorMode::Rainbow: return {0, 0, 0}; // Handled separately
+        case ColorMode::Red:     return {0xFF, 0, 0};
+        case ColorMode::Orange:  return {0xFF, 0x7F, 0};
+        case ColorMode::Yellow:  return {0xFF, 0xFF, 0};
+        case ColorMode::Green:   return {0, 0xFF, 0};
+        case ColorMode::Blue:    return {0, 0, 0xFF};
+        case ColorMode::Indigo:  return {0x4B, 0, 0x82};
+        case ColorMode::Violet:  return {0x8F, 0, 0xFF};
+        default:                 return {0, 0, 0};
     }
+}
+
+uint32_t colorToInt32(ColorMode color)
+{
+    RGB rgb = colorToRGB(color);
+
+    return strip.Color(rgb.red, rgb.green, rgb.blue);
 }
 
 const char* colorToString(ColorMode color)
@@ -383,7 +396,7 @@ void updateEffectSolid()
     }
     else
     {
-        strip.fill(colorToRGB(g_staffState.color));
+        strip.fill(colorToInt32(g_staffState.color));
     }
     strip.show();
 }
