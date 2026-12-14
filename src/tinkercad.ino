@@ -38,6 +38,9 @@ enum class EffectMode : uint8_t
     Count
 };
 
+constexpr uint8_t BLINK_INTERVAL_SLOW = 1000;
+constexpr uint8_t BLINK_INTERVAL_FAST = 333;
+
 // ============================================================================
 // Hardware Configuration
 // ============================================================================
@@ -107,6 +110,25 @@ StaffState g_staffState;
 // Helper Functions
 // ============================================================================
 
+/*uint32_t colorToRGB(ColorMode color)
+{
+    switch (color)
+    {
+        case ColorMode::Off:     return strip.Color(0, 0, 0);
+        case ColorMode::White:   return strip.Color(0xFF, 0xFF, 0xFF);
+        // Rainbow is handled separately by the effects engine.
+        case ColorMode::Rainbow: return strip.Color(0, 0, 0);
+        case ColorMode::Red:     return strip.Color(0xFF, 0, 0);
+        case ColorMode::Orange:  return strip.Color(0xFF, 0x7F, 0);
+        case ColorMode::Yellow:  return strip.Color(0xFF, 0xFF, 0);
+        case ColorMode::Green:   return strip.Color(0, 0xFF, 0);
+        case ColorMode::Blue:    return strip.Color(0, 0, 0xFF);
+        case ColorMode::Indigo:  return strip.Color(0x4B, 0, 0x82);
+        case ColorMode::Violet:  return strip.Color(0x8F, 0, 0xFF);
+        default:                 return strip.Color(0, 0, 0);
+    }
+}*/
+
 const char* colorToString(ColorMode color)
 {
     switch (color)
@@ -137,6 +159,7 @@ const char* effectToString(EffectMode effect)
         default:                  return "Unknown";
     }
 }
+
 
 void printCurrentSelection()
 {
@@ -309,6 +332,65 @@ void updateEffects()
     //
     // It should remain completely independent
     // from how button inputs are processed.
+    switch(g_staffState.effect)
+    {
+        case EffectMode::Solid:
+            updateEffectSolid();
+            break;
+        case EffectMode::Slow:
+            updateEffectBlink(BLINK_INTERVAL_SLOW);
+            break;
+        case EffectMode::Fast:
+            updateEffectBlink(BLINK_INTERVAL_FAST);
+            break;
+        case EffectMode::Special:
+            break;
+        case EffectMode::Off:
+        default:
+            updateEffectOff();
+            break;
+    }
+}
+
+void updateEffectOff()
+{
+    strip.clear();
+    strip.show();
+}
+
+void updateEffectSolid()
+{
+    if(g_staffState.color == ColorMode::Rainbow)
+    {
+        strip.rainbow();
+    }
+    else
+    {
+        //strip.fill(colorToRGB(g_staffState.color));
+    }
+    strip.show();
+}
+
+void updateEffectBlink(uint32_t blinkInterval)
+{
+    static uint32_t lastToggle = 0;
+    static bool state = false;
+
+    if (millis() - lastToggle >= blinkInterval)
+    {
+        lastToggle = millis();
+        state = !state;
+    }
+
+    if(state)
+    {
+        updateEffectSolid();
+    }
+    else
+    {
+        updateEffectOff();
+    }
+    //drawState(state);
 }
 
 // ============================================================================
