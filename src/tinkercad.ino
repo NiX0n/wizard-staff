@@ -105,6 +105,7 @@ struct StaffState
 };
 
 StaffState g_staffState;
+boolean g_stateChanged = true;
 
 // ============================================================================
 // Helper Functions
@@ -225,6 +226,7 @@ void onLeftPressed()
     {
         --value;
         g_staffState.color = static_cast<ColorMode>(value);
+        g_stateChanged = true;
         printCurrentSelection();
     }
 }
@@ -240,6 +242,7 @@ void onRightPressed()
     {
         ++value;
         g_staffState.color = static_cast<ColorMode>(value);
+        g_stateChanged = true;
         printCurrentSelection();
     }
 }
@@ -252,6 +255,7 @@ void onDownPressed()
     {
         --value;
         g_staffState.effect = static_cast<EffectMode>(value);
+        g_stateChanged = true;
         printCurrentSelection();
     }
 }
@@ -267,7 +271,7 @@ void onUpPressed()
     {
         ++value;
         g_staffState.effect = static_cast<EffectMode>(value);
-        printCurrentSelection();
+        g_stateChanged = true;
     }
 }
 
@@ -315,6 +319,11 @@ void processInput()
     {
         onCenterPressed();
     }
+
+    if(g_stateChanged)
+    {
+        printCurrentSelection();
+    }
 }
 
 // ============================================================================
@@ -354,12 +363,14 @@ void updateEffects()
 
 void updateEffectOff()
 {
+    if(!g_stateChanged) return;
     strip.clear();
     strip.show();
 }
 
 void updateEffectSolid()
 {
+    if(!g_stateChanged) return;
     if(g_staffState.color == ColorMode::Rainbow)
     {
         strip.rainbow();
@@ -380,7 +391,10 @@ void updateEffectBlink(uint32_t blinkInterval)
     {
         lastToggle = millis();
         state = !state;
+        g_stateChanged = true;
     }
+
+    if(!g_stateChanged) return;
 
     if(state)
     {
@@ -435,4 +449,6 @@ void loop()
 {
     processInput();
     updateEffects();
+    // reset state for next loop
+    g_stateChanged = false;
 }
