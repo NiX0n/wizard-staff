@@ -11,6 +11,7 @@ struct RGB
 };
 
 RGB colorToRGB(ColorMode color);
+RGB invertRGB(RGB rgb);
 uint32_t colorToInt32(ColorMode color);
 const char* colorToString(ColorMode color);
 const char* effectToString(EffectMode effect);
@@ -135,6 +136,15 @@ RGB colorToRGB(ColorMode color)
         case ColorMode::Violet:  return {0x8F, 0, 0xFF};
         default:                 return {0, 0, 0};
     }
+}
+
+RGB invertRGB(RGB rgb)
+{
+    return {
+        0x100 - rgb.red,
+        0x100 - rgb.green,
+        0x100 - rgb.blue
+    };
 }
 
 uint32_t colorToInt32(ColorMode color)
@@ -370,7 +380,7 @@ void updateEffects()
             }
             else
             {
-                // not implemented yet
+                updateEffectSpecial();
             }
             break;
         case EffectMode::Off:
@@ -423,7 +433,31 @@ void updateEffectBlink(uint32_t blinkInterval)
     {
         updateEffectOff();
     }
-    //drawState(state);
+}
+
+void updateEffectSpecial()
+{
+    static constexpr uint32_t blinkInterval = BLINK_INTERVAL_SLOW;
+    static uint32_t lastToggle = 0;
+    static bool state = false;
+
+    if (millis() - lastToggle >= blinkInterval)
+    {
+        lastToggle = millis();
+        state = !state;
+        g_stateChanged = true;
+    }
+
+    if(!g_stateChanged) return;
+
+    RGB rgb = colorToRGB(g_staffState.color);
+    if(state)
+    {
+        rgb = invertRGB(rgb);
+    }
+    
+    strip.fill(strip.Color(rgb.red, rgb.green, rgb.blue));
+    strip.show();
 }
 
 void updateEffectSpecialRainbow()
