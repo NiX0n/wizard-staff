@@ -351,6 +351,14 @@ void updateEffects()
             updateEffectBlink(BLINK_INTERVAL_FAST);
             break;
         case EffectMode::Special:
+            if(g_staffState.color == ColorMode::Rainbow)
+            {
+                updateEffectSpecialRainbow();
+            }
+            else
+            {
+                // not implemented yet
+            }
             break;
         case EffectMode::Off:
         default:
@@ -403,6 +411,27 @@ void updateEffectBlink(uint32_t blinkInterval)
         updateEffectOff();
     }
     //drawState(state);
+}
+
+void updateEffectSpecialRainbow()
+{
+    static uint32_t lastChange = 0;
+    static constexpr uint32_t changeInterval = 100;
+    static uint16_t firstHue = 0;
+    static constexpr uint16_t hueIncrement = 0x10000 / N_NEOPIXEL;
+
+    if (millis() - lastChange >= changeInterval)
+    {
+        lastChange = millis();
+        firstHue += hueIncrement;
+        g_stateChanged = true;
+    }
+
+    if (!g_stateChanged)
+        return;
+
+    strip.rainbow(firstHue);
+    strip.show();
 }
 
 // ============================================================================
