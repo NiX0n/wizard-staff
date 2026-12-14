@@ -141,10 +141,10 @@ const char* effectToString(EffectMode effect)
 void printCurrentSelection()
 {
     Serial.print("Color: ");
-    //Serial.print(colorToString(g_staffState.color));
+    Serial.print(colorToString(g_staffState.color));
 
     Serial.print(" | Effect: ");
-    //Serial.println(effectToString(g_staffState.effect));
+    Serial.println(effectToString(g_staffState.effect));
 }
 
 // ============================================================================
